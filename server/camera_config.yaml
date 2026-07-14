@@ -1,0 +1,36 @@
+version: 1
+
+front:
+  enabled: false
+  device: /dev/video2
+  topic: /image_front
+  frame_id: front_camera
+
+wrist:
+  enabled: true
+  device: /dev/video0
+  topic: /image_wrist
+  frame_id: wrist_camera
+
+capture:
+  width: 640
+  height: 480
+  fps: 20.0
+  jpeg_quality: 85
+  reconnect_delay_s: 1.0
+
+# 当前上传的采集、训练、推理代码仍是单图像版本，读取 /image。
+# primary 指定哪一路额外镜像到 /image：front 或 wrist。
+compatibility:
+  publish_legacy_image: true
+  primary: wrist
+  legacy_topic: /image
+
+qos:
+  depth: 2
+  reliability: best_effort
+  durability: volatile
+
+runtime:
+  heartbeat_period_s: 5.0
+  executor_threads: 4

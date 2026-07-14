@@ -1,0 +1,48 @@
+version: 1
+
+serial:
+  port: /dev/serial0
+  baudrate: 115200
+  timeout_s: 0.040
+  servo_ids: [0, 1, 2, 3, 4, 5]
+
+  # 串口单线程、固定周期分时读写参数。
+  read_retries: 1
+  write_gap_s: 0.004
+  read_gap_s: 0.003
+  retry_gap_s: 0.015
+  write_to_read_gap_s: 0.020
+  cycle_rate_hz: 5.0
+  min_idle_s: 0.020
+  read_failure_backoff_s: 0.050
+
+topics:
+  joints:
+    name: /get_joints_pwm
+    depth: 2
+    reliability: best_effort
+    durability: volatile
+
+  command:
+    name: /set_joints_pwm
+    depth: 1
+    reliability: reliable
+    durability: volatile
+
+control:
+  move_time_ms: 50
+  max_step_pwm: 25
+  command_deadband_pwm: 2
+  command_timeout_s: 0.50
+  feedback_timeout_s: 0.60
+
+  # 必须根据机械臂真实安全范围修改，不能长期使用协议总范围。
+  min_pwm: [500, 500, 500, 500, 500, 500]
+  max_pwm: [2500, 2500, 2500, 2500, 2500, 2500]
+
+  # 推理程序退出时默认停止并保持，不自动泄力。
+  release_on_exit: false
+
+runtime:
+  heartbeat_period_s: 10.0
+  executor_threads: 3

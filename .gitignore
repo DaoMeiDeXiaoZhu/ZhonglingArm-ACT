@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+
+# Environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs and runtime files
+*.log
+logs/
+camera_roles.json
+
+# Data and model outputs
+server/data/
+server/outputs/*
+!server/outputs/.gitkeep
+
+# Temporary/backup files
+*.backup_*
+*.bak
+*.tmp
+.DS_Store

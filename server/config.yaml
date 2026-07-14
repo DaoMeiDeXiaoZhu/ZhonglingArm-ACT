@@ -1,0 +1,98 @@
+version: 1
+
+ros:
+  domain_id: 0
+
+  image:
+    topic: /image
+    depth: 2
+    reliability: best_effort
+    durability: volatile
+
+  joints:
+    topic: /get_joints_pwm
+    depth: 2
+    reliability: best_effort
+    durability: volatile
+
+  command:
+    topic: /set_joints_pwm
+    depth: 1
+    reliability: reliable
+    durability: volatile
+
+robot:
+  joint_names:
+    - base
+    - shoulder
+    - elbow
+    - wrist_pitch
+    - wrist_roll
+    - gripper
+
+  # 这里先使用协议允许的总范围。正式训练前建议改成每个关节实测安全范围。
+  pwm_min: [500, 500, 500, 500, 500, 500]
+  pwm_max: [2500, 2500, 2500, 2500, 2500, 2500]
+
+collector:
+  # 数据集统一时间轴。图像 20 Hz、关节反馈约 12 Hz，采集为 10 Hz 留出同步余量。
+  sample_rate_hz: 10.0
+  max_message_age_s: 0.30
+  max_sync_delta_s: 0.15
+  countdown_s: 3
+  max_episode_seconds: 120
+  min_episode_frames: 50
+  raw_dir: data/raw
+  default_task: 抓取物体并放到目标位置
+
+  # 当前没有独立“专家动作”话题，因此把未来关节位置作为当前动作目标。
+  # 10 Hz 下 2 帧等于提前 0.2 秒。
+  action_lead_frames: 2
+
+  # 采集时只保存原始 JPEG 和关节数据，降低服务器采集过程的计算开销。
+  heartbeat_period_s: 2.0
+
+lerobot_dataset:
+  repo_id: local/zhongling_arm
+  root: data/lerobot_dataset
+  robot_type: zhongling_ros2_arm
+  image_key: observation.images.front
+  image_width: 320
+  image_height: 240
+
+  # true：构建官方 MP4 视频数据集；false：保存逐帧图片。
+  use_videos: true
+  vcodec: h264
+  image_writer_threads: 4
+
+training:
+  output_dir: outputs/act_zhongling
+  job_name: zhongling_act
+  device: cuda
+  use_amp: true
+  seed: 1000
+  batch_size: 8
+  num_workers: 4
+  steps: 50000
+  log_freq: 100
+  save_freq: 5000
+
+  # 数据集为 10 Hz：30 步对应 3 秒动作块；每次使用前 10 步（1 秒）。
+  chunk_size: 30
+  n_action_steps: 10
+
+  wandb_enable: false
+
+inference:
+  checkpoint: outputs/act_zhongling_cv/best_model/pretrained_model
+
+  # 模型动作步频必须与数据集采样频率一致。
+  model_rate_hz: 10.0
+
+  # 树莓派控制话题仍以 20 Hz 重复发布最新模型目标。
+  publish_rate_hz: 20.0
+  input_timeout_s: 0.8
+  max_step_pwm: 5
+  heartbeat_period_s: 5.0
+  device: cuda
+  use_amp: true
