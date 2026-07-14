@@ -1,3 +1,7 @@
+
+https://github.com/user-attachments/assets/2df1886a-7c47-484c-9140-3990133e1133
+Uploading 微信视频2026-07-14_190656_450.mp4…
+
 # 众灵总线舵机机械臂：服务器端 + 树莓派端
 
 本仓库把完整系统分成两个顶层目录：
