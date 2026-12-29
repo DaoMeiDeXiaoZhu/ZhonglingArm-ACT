@@ -1,12 +1,12 @@
 # ZhonglingArm-ACT
 
+<p align="center">
+  <a href="https://daomeidexiaozhu.github.io/ZhonglingArm-ACT/"><img src="docs/ACT.webp" width="432" alt="众灵机械臂 ACT 真机演示，点击查看有声视频"></a>
+</p>
+
 众灵总线舵机机械臂动作模仿 · 双相机采集、LeRobot ACT 训练与树莓派 5 执行。
 
 [服务器端](server/) · [树莓派端](raspberry_pi/) · [ACT 训练](server/train_act.py) · [在线推理](server/inference.py)
-
-## 真机演示
-
-https://github.com/user-attachments/assets/010e9870-ec41-4d75-b834-c1e8b568dc1f
 
 ## 两端分工
 
