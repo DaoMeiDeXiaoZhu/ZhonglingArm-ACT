@@ -1,10 +1,16 @@
+# ZhonglingArm-ACT
+
+众灵总线舵机机械臂动作模仿 · 双相机采集、LeRobot ACT 训练与树莓派 5 执行。
+
+[服务器端](server/) · [树莓派端](raspberry_pi/) · [ACT 训练](server/train_act.py) · [在线推理](server/inference.py)
+
+## 真机演示
 
 https://github.com/user-attachments/assets/010e9870-ec41-4d75-b834-c1e8b568dc1f
 
+## 两端分工
 
-# 众灵总线舵机机械臂：服务器端 + 树莓派端
-
-本仓库把完整系统分成两个顶层目录：
+以下命令假定两台设备都将仓库克隆到家目录。先分别配置串口和相机，再采集同步示范、构建数据集并训练策略。
 
 - `server/`：Ubuntu + ROS 2 Humble + LeRobot 0.4.3，负责相机、专家数据采集、数据集构建、ACT 训练与推理。
 - `raspberry_pi/`：Raspberry Pi 5 + ROS 2 Humble，负责六路众灵串行总线舵机的回读与执行。
@@ -92,7 +98,7 @@ ROS 2 话题：
 
 ---
 
-# 第一部分：树莓派端
+## 第一部分：树莓派端
 
 ## 3. 树莓派环境要求
 
@@ -139,7 +145,7 @@ sudo systemctl disable --now serial-getty@ttyAMA0.service || true
 ### 3.2 安装依赖
 
 ```bash
-cd ~/lerobot/raspberry_pi
+cd ~/ZhonglingArm-ACT/raspberry_pi
 
 conda activate env_lerobot
 source /opt/ros/humble/setup.bash
@@ -219,7 +225,7 @@ control:
 启动：
 
 ```bash
-cd ~/lerobot/raspberry_pi
+cd ~/ZhonglingArm-ACT/raspberry_pi
 
 conda activate env_lerobot
 source /opt/ros/humble/setup.bash
@@ -262,7 +268,7 @@ ros2 topic hz /get_joints_pwm
 启动：
 
 ```bash
-cd ~/lerobot/raspberry_pi
+cd ~/ZhonglingArm-ACT/raspberry_pi
 
 conda activate env_lerobot
 source /opt/ros/humble/setup.bash
@@ -301,7 +307,7 @@ rx_cmd/tx_cycles/servo_writes
 
 ---
 
-# 第二部分：服务器端
+## 第二部分：服务器端
 
 ## 7. 服务器环境要求
 
@@ -319,7 +325,7 @@ NVIDIA GPU + CUDA
 安装：
 
 ```bash
-cd ~/桌面/lerobot/server
+cd ~/ZhonglingArm-ACT/server
 
 source ~/anaconda3/etc/profile.d/conda.sh
 conda create -n env_lerobot_ros python=3.10 pip -y
@@ -332,7 +338,7 @@ bash setup_env.sh
 新终端：
 
 ```bash
-cd ~/桌面/lerobot/server
+cd ~/ZhonglingArm-ACT/server
 source activate_env.sh
 ```
 
@@ -408,7 +414,7 @@ front:
 ### 8.3 启动本地双相机节点
 
 ```bash
-cd ~/桌面/lerobot/server
+cd ~/ZhonglingArm-ACT/server
 
 conda activate env_lerobot_ros
 source /opt/ros/humble/setup.bash
@@ -482,7 +488,7 @@ action[t] = state[t + action_lead_frames]
 ## 10. 构建 LeRobot 数据集
 
 ```bash
-cd ~/桌面/lerobot/server
+cd ~/ZhonglingArm-ACT/server
 
 python build_lerobot_dataset.py --force
 python inspect_dataset.py
@@ -678,24 +684,7 @@ front 相机应从第一帧覆盖完整工作区，wrist 相机用于接近后�
 
 ---
 
-## 15. 上传 GitHub
-
-在仓库根目录执行：
-
-```bash
-git init
-git add .
-git commit -m "Initial server and Raspberry Pi implementation"
-git branch -M main
-git remote add origin https://github.com/你的用户名/你的仓库名.git
-git push -u origin main
-```
-
-`.gitignore` 已排除数据集、训练模型、日志、缓存和备份文件，避免把大文件与隐私数据上传到 GitHub。
-
----
-
-## 16. 安全
+## 15. 安全
 
 - 首次运行前卸下不必要负载。
 - 人体远离机械臂运动范围。
